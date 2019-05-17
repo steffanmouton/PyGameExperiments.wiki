@@ -1,4 +1,4 @@
-# Steering Behaviour Documentation
+# Astar Pathfinding Documentation
 
 Steffan Mouton
 
@@ -9,264 +9,119 @@ AI Assessment
 ## Requirements Documentation
 
 - Description of Problem
-  - Name: Steering Behaviour
-  - Problem Statement: Create 'lifelike' movement of AI agents using steering behaviour algorithms
-  - Problem Specification: Can be done in pygame or in Unity. Can be proven via test cases in console or by visual representation
+  - Name: A* pathfinding algorithm
+  - Problem Statement: Create a functional A* search algorithm in python
+  - Problem Specification: Must be created in python language using the pygame structure. Can be proven using a test and the console, or with a visual representation.
 - Output Information
-  - I opted to use Unity, and proof is via visual representation
+  - Prints out the node path found by A* algorithm to console or a visual representation. I opted for printing to console.
 
 - User Interface Information
-  - Unity Project. EXE build only shows Wander behaviour. Must view in Unity Engine to see other behaviours.
+  - Console only.
 
 ## Design Documentation
 
 - Information about the objects
-  - *Class Information*
-    - Name: PlayerInput
-      - Description: Static class so that a move vector can always be determined from input axes
+  - *Module/Class Information*
+    - Name: stefmath
+      - Description: Python module for my custom math functions
       - Base Class: NA
-      - Protection: public
       - Module Operations
-        - Prototype: static Vector2 Move
-          - Description: Property that returns a Vector2 of player input as gathered by Unity
-          - Pre-Conditions: NA
-          - Post-Conditions: return Vector2 value, NOT NORMALIZED
-          - Protection: public
-    - Name: InputBehaviour
-      - Description: The behaviour script for moving the player
-      - Base Class: MonoBeahviour
-      - Class Attributes
-        - Name: moveVector
-          - Description: holds the player's current velocity each frame
-          - Type: Vector3
-          - Range of Acceptable Values: any Vector3
-          - Protection: public
-        - Name: speed
-          - Description: can be used to cap the player's movespeed
-          - Type: floatVariable
-          - Range of Acceptable Values: any float >= 0
-          - Protection: private
-        - Name: threeDLocation
-          - Description: used to store the mouse's current location in 3D space in Unity
-          - Type: Vector3
-          - Range of Acceptable Values: any Vector3
-          - Protection: private
-        - Name: tilt
-          - Description: sets a value that controls the player ship's tilt
-          - Type: floatVariable
-          - Range of Acceptable Values: any float
-          - Protection: private
-        - Name: turretTransform
-          - Description: reference to the player ship's turret transform
-          - Type: Transform
-          - Range of Acceptable Values: any Transform
-          - Protection: private
-        - Name: barrelTipTransform
-          - Description: reference to the player ship's barrel tip
-          - Type: Transform
-          - Range of Acceptable Values: any Transform
-          - Protection: private
-        - Name: normalBullet
-          - Description: reference to the player ship's normal bullet
-          - Type: GameObject
-          - Range of Acceptable Values: GameObject designed to be a bullet fired by the player ship
-          - Protection: private
-        - Name: cameraRef
-          - Description: reference to a camera
-          - Type: Camera
-          - Range of Acceptable Values: any Camera
-          - Protection: private
-    - Name: PlayerInput
-      - Description: Static class so that a move vector can always be determined from input axes
+        - Prototype: find_distance(a,b)
+          - Description: Returns the distance between two points by pythagorean theorem.
+          - Pre-Conditions: two points exist
+          - Post-Conditions: return float value of the distance between the points
+        - Prototype: find_vector_from(a, b)
+          - Description: Returns the vector originating at point a, reaching point b
+          - Pre-Conditions: two vectors exist
+          - Post-Conditions: return a vector that connects the two points
+        - Prototype: find_vector_mag(v)
+          - Description: Returns the magnitude of a given vector
+          - Pre-Conditions: vector exists
+          - Post-Conditions: returns float of the vector's magnitude
+        - Prototype: normalize(v)
+          - Description: Returns the normalized form of a given vector
+          - Pre-Conditions: vector exists
+          - Post-Conditions: returns a normalized vector crafted from the given vector
+        - Prototype: manhattan(a, b)
+          - Description: Returns the manhattan distance between two given points
+          - Pre-Conditions: Two points exist
+          - Post-Conditions: returns int of the manhattan distance
+        - Prototype: aStar(graph, goal, heuristic=manhattan)
+          - Description: A* algorithm. Given graph, goal, and a heuristic to follow, find the best path between two points
+          - Pre-Conditions: Graph exists. Graph has nodes. Graph nodes are equally spaced. Heuristic is defined (default is stefmath.manhattan)
+          - Post-Conditions: stefmath.aStar_path(start, goal) is called, which returns the path found by this search function
+        - Prototype: aStar_path(start, goal)
+          - Description: Returns the path from start to goal, as found by aStar function
+          - Pre-Conditions: aStar() function is called and it is valid
+          - Post-Conditions: return path of nodes from start to goal
+    - Name: graph
+      - Description: Python module for functionality regarding a graph system of nodes and edges
       - Base Class: NA
-      - Protection: public
       - Module Operations
-        - Prototype: static Vector2 Move
-          - Description: Property that returns a Vector2 of player input as gathered by Unity
+        - Prototype: find_distance(a,b)
+          - Description: Finds the distance between two nodes inside the graph
+          - Pre-Conditions: two points exist
+          - Post-Conditions: return float value of the distance between the points
+        - Prototype: gen_nbr_edges(nodes)
+          - Description: Takes in a list of nodes. Generates edges connecting all nodes. Return a list of these edges.
+          - Pre-Conditions: list of nodes exists
+          - Post-Conditions: generates a returns a list of edges that connects all nodes that neighbour each other
+        - Prototype: gen_nodes(size)
+          - Description: Generates nodes of a given size, where size is n and number of nodes is n*n
           - Pre-Conditions: NA
-          - Post-Conditions: return Vector2 value, NOT NORMALIZED
-          - Protection: public
-    - Name: AgentBehaviour
-      - Description: The behaviour script for moving the player
-      - Base Class: MonoBeahviour
+          - Post-Conditions: returns a list of nodes that is n*n
+    - Name: graph/Node
+      - Description: Contains data within the graph
+      - Base Class: NA
       - Class Attributes
-        - Name: targetTransform
-          - Description: reference to the target's Transform
-          - Type: Transform
-          - Range of Acceptable Values: any Transform
-          - Protection: private
-        - Name: targetObjectBhv
-          - Description: reference to the target object's movement behaviour, used to find target's velocity. In this implementation, it is the player.
-          - Type: InputBehaviour
-          - Range of Acceptable Values: player obj InputBehaviour
-          - Protection: private
-        - Name: velocity
-          - Description: used to store the AI agent's current velocity
-          - Type: Vector3
-          - Range of Acceptable Values: any Vector3
-          - Protection: public
-        - Name: MAX_SPEED
-          - Description: sets a value that caps the AI movespeed
-          - Type: floatVariable
-          - Range of Acceptable Values: any float > 0
-          - Protection: private
-        - Name: spawnPosition
-          - Description: stores the object's spawn position
-          - Type: Vector3
-          - Range of Acceptable Values: any Vector3, set on Start()
-          - Protection: public
-      - Class Operations
-        - Prototype: void AddForce(Vector3 force)
-          - Description: Used by specific behaviours to modify the velocity of the Agent. Additive.
-          - Pre-Conditions: Agent exists
-          - Post-Conditions: Velocity is modified by force value
-          - Protection: public
-    - Name: SeekBehaviour
-      - Description: The behaviour script for seeking a target
-      - Base Class: MonoBeahviour
-      - Class Attributes
-        - Name: _agentBehaviour
-          - Description: reference to this agent's AgentBehaviour
-          - Type: AgentBehaviour
-          - Range of Acceptable Values: this agent's AgentBehaviour
-          - Protection: private
-        - Name: seekSpeed
-          - Description: value to modify force magnitude while seeking
-          - Type: float
-          - Range of Acceptable Values: any float > 0
-          - Protection: private
-        - Name: MAX_SPEED
-          - Description: value to cap agent's max seek speed
-          - Type: float
-          - Range of Acceptable Values: any float > 0
-          - Protection: private
-      - Class Operations
-        - Prototype: void Update()
-          - Description: Unity Update event. Calls AgentBehaviour.AddForce() with argument of a force that will make Agent move toward target.
-          - Pre-Conditions: Agent exists. Target Exists.
-          - Post-Conditions: AgentBehaviour.Velocity is modified by force value
-    - Name: FleeBehaviour
-      - Description: The behaviour script for fleeing a target
-      - Base Class: MonoBeahviour
-      - Class Attributes
-        - Name: _agentBehaviour
-          - Description: reference to this agent's AgentBehaviour
-          - Type: AgentBehaviour
-          - Range of Acceptable Values: this agent's AgentBehaviour
-          - Protection: private
-        - Name: fleeSpeed
-          - Description: value to modify force magnitude while fleeing
-          - Type: float
-          - Range of Acceptable Values: any float > 0
-          - Protection: private
-        - Name: MAX_SPEED
-          - Description: value to cap agent's max flee speed
-          - Type: float
-          - Range of Acceptable Values: any float > 0
-          - Protection: private
-      - Class Operations
-        - Prototype: void Update()
-          - Description: Unity Update event. Calls AgentBehaviour.AddForce() with argument of a force that will make Agent move away from target.
-          - Pre-Conditions: Agent exists. Target Exists.
-          - Post-Conditions: AgentBehaviour.Velocity is modified by force value
-    - Name: WanderBehaviour
-      - Description: The behaviour script for wandering around realistically
-      - Base Class: MonoBeahviour
-      - Class Attributes
-        - Name: ab
-          - Description: reference to this agent's AgentBehaviour
-          - Type: AgentBehaviour
-          - Range of Acceptable Values: this agent's AgentBehaviour
-          - Protection: private
-        - Name: wanderCircleCenter
-          - Description: Vector3 that sets the wander circle ahead of the agent
-          - Type: Vector3
-          - Range of Acceptable Values: any Vector3
-          - Protection: private
-        - Name: wanderCircleDistance
-          - Description: Scalar value for the wander Circle to set distance
-          - Type: floatVariable
-          - Range of Acceptable Values: any float > 0
-          - Protection: private
-        - Name: displacement
-          - Description: Vector3 that finds the displacement away from wander circle center. Utilizes Unity Random.randomUnitSphere
-          - Type: Vector3
-          - Range of Acceptable Values: any Vector3
-          - Protection: private
-      - Class Operations
-        - Prototype: void Update()
-          - Description: Unity Update event. Calls AgentBehaviour.AddForce() with argument of a force that will make Agent wander realistically
-          - Pre-Conditions: Agent exists.
-          - Post-Conditions: AgentBehaviour.Velocity is modified by force value
-    - Name: ArriveBehaviour
-      - Description: The behaviour script for making the agent approach and stop at its target gradually
-      - Base Class: MonoBeahviour
-      - Class Attributes
-        - Name: ab
-          - Description: reference to this agent's AgentBehaviour
-          - Type: AgentBehaviour
-          - Range of Acceptable Values: this agent's AgentBehaviour
-          - Protection: private
-        - Name: slowingRadius
-          - Description: value that controls how far away from target the agent begins to slow
-          - Type: floatVariable
-          - Range of Acceptable Values: any float > 0
-          - Protection: private
-        - Name: MAX_VELOCITY
-          - Description: value for capping the max speed of the agent within the arrive behaviour
-          - Type: floatVariable
-          - Range of Acceptable Values: any float > 0
-          - Protection: private
-      - Class Operations
-        - Prototype: void Update()
-          - Description: Unity Update event. Calls AgentBehaviour.AddForce() with argument of a force that will make Agent approach its target gradually
-          - Pre-Conditions: Agent exists. Target Exists
-          - Post-Conditions: AgentBehaviour.Velocity is modified by force value
-    - Name: PursueBehaviour
-      - Description: The behaviour script for making the agent pursue its target, predicting where it will be
-      - Base Class: MonoBeahviour
-      - Class Attributes
-        - Name: ab
-          - Description: reference to this agent's AgentBehaviour
-          - Type: AgentBehaviour
-          - Range of Acceptable Values: this agent's AgentBehaviour
-          - Protection: private
-        - Name: seekSpeed
-          - Description: value that controls how fast the agent pursues the target
-          - Type: float
-          - Range of Acceptable Values: any float > 0
-          - Protection: private
-        - Name: MAX_SPEED
-          - Description: value for capping the speed of the agent within the pursue behaviour
-          - Type: floatVariable
-          - Range of Acceptable Values: any float > 0
-          - Protection: private
-      - Class Operations
-        - Prototype: void Update()
-          - Description: Unity Update event. Calls AgentBehaviour.AddForce() with argument of a force that will make Agent seek its target's future position
-          - Pre-Conditions: Agent exists. Target Exists
-          - Post-Conditions: AgentBehaviour.Velocity is modified by force value
-    - Name: EvadeBehaviour
-      - Description: The behaviour script for making the agent evade its target, predicting where it will be
-      - Base Class: MonoBeahviour
-      - Class Attributes
-        - Name: ab
-          - Description: reference to this agent's AgentBehaviour
-          - Type: AgentBehaviour
-          - Range of Acceptable Values: this agent's AgentBehaviour
-          - Protection: private
-        - Name: seekSpeed
-          - Description: value that controls how fast the agent flees the target
-          - Type: float
-          - Range of Acceptable Values: any float > 0
-          - Protection: private
-        - Name: MAX_SPEED
-          - Description: value for capping the speed of the agent within the evade behaviour
-          - Type: floatVariable
-          - Range of Acceptable Values: any float > 0
-          - Protection: private
-      - Class Operations
-        - Prototype: void Update()
-          - Description: Unity Update event. Calls AgentBehaviour.AddForce() with argument of a force that will make Agent flee its target's future position
-          - Pre-Conditions: Agent exists. Target Exists
-          - Post-Conditions: AgentBehaviour.Velocity is modified by force value
+        - Name: data
+          - Description: a container for data
+          - Range of Acceptable Values: any
+        - Name: pos
+          - Description: the position of the node within the graph
+          - Range of Acceptable Values: tuple of (int1, int2), where int is > 0
+        - Name: parent
+          - Description: parent node
+          - Type: node
+          - Range of Acceptable Values: any node
+        - Name: fScore
+          - Description: handled by aStar
+          - Range of Acceptable Values: float
+        - Name: gScore
+          - Description: handled by aStar
+          - Range of Acceptable Values: float
+        - Name: hScore
+          - Description: handled by aStar
+          - Range of Acceptable Values: float
+        - Name: isWalkable
+          - Description: Is node traversable by aStar? Default true
+          - Range of Acceptable Values: bool
+      - Module Operations
+        - Prototype: __eq__(self, other)
+          - Description: Overloaded equal check for nodes
+          - Pre-Conditions: two nodes exist
+          - Post-Conditions: return whether data in each node is equivalent
+        - Prototype: find_vector_from(a, b)
+          - Description: Returns the vector originating at point a, reaching point b
+          - Pre-Conditions: two vectors exist
+          - Post-Conditions: return a vector that connects the two points
+        - Prototype: find_vector_mag(v)
+          - Description: Returns the magnitude of a given vector
+          - Pre-Conditions: vector exists
+          - Post-Conditions: returns float of the vector's magnitude
+        - Prototype: normalize(v)
+          - Description: Returns the normalized form of a given vector
+          - Pre-Conditions: vector exists
+          - Post-Conditions: returns a normalized vector crafted from the given vector
+        - Prototype: manhattan(a, b)
+          - Description: Returns the manhattan distance between two given points
+          - Pre-Conditions: Two points exist
+          - Post-Conditions: returns int of the manhattan distance
+        - Prototype: aStar(graph, goal, heuristic=manhattan)
+          - Description: A* algorithm. Given graph, goal, and a heuristic to follow, find the best path between two points
+          - Pre-Conditions: Graph exists. Graph has nodes. Graph nodes are equally spaced. Heuristic is defined (default is stefmath.manhattan)
+          - Post-Conditions: stefmath.aStar_path(start, goal) is called, which returns the path found by this search function
+        - Prototype: aStar_path(start, goal)
+          - Description: Returns the path from start to goal, as found by aStar function
+          - Pre-Conditions: aStar() function is called and it is valid
+          - Post-Conditions: return path of nodes from start to goal
